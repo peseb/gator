@@ -12,12 +12,7 @@ type Config struct {
 }
 
 func Read() Config {
-	homedir, err := os.UserHomeDir()
-	if err != nil {
-		panic(err)
-	}
-
-	path := fmt.Sprintf("%s/%s", homedir, ".gatorconfig.json")
+	path := getFilePath()
 	fmt.Printf("Path: %s", path)
 
 	bytes, err := os.ReadFile(path)
@@ -32,4 +27,34 @@ func Read() Config {
 	}
 
 	return config
+}
+
+func SetUser(cfg *Config, userName string) {
+	cfg.CurrentUserName = userName
+	writeConfig(*cfg)
+}
+
+func getFilePath() string {
+	homedir, err := os.UserHomeDir()
+	if err != nil {
+		panic(err)
+	}
+
+	return fmt.Sprintf("%s/%s", homedir, ".gatorconfig.json")
+}
+
+func writeConfig(cfg Config) {
+	serialized, err := json.Marshal(cfg)
+	if err != nil {
+		panic(err)
+	}
+
+	path := getFilePath()
+
+	// File permissions (read/write by owner, read-only by others)
+	filePerms := os.FileMode(0644)
+	err = os.WriteFile(path, serialized, filePerms)
+	if err != nil {
+		panic(err)
+	}
 }
