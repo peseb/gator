@@ -13,8 +13,6 @@ type Config struct {
 
 func Read() Config {
 	path := getFilePath()
-	fmt.Printf("Path: %s", path)
-
 	bytes, err := os.ReadFile(path)
 	if err != nil {
 		panic(err)
@@ -29,9 +27,9 @@ func Read() Config {
 	return config
 }
 
-func SetUser(cfg *Config, userName string) {
+func (cfg Config) SetUser(userName string) {
 	cfg.CurrentUserName = userName
-	writeConfig(*cfg)
+	writeConfig(cfg)
 }
 
 func getFilePath() string {

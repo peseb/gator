@@ -1,16 +1,36 @@
 package main
 
 import (
-	"fmt"
+	"log"
+	"os"
 
 	"github.com/peseb/gator/internal/config"
 )
 
+type state struct {
+	config config.Config
+}
+
 func main() {
 	cfg := config.Read()
-	fmt.Printf("Config: %v", cfg)
-	config.SetUser(&cfg, "Petter")
+	s := state{config: cfg}
 
-	cfg2 := config.Read()
-	fmt.Printf("Config2: %v", cfg2)
+	cmds := commands{
+		commandToFuncion: make(map[string]func(*state, command) error),
+	}
+	cmds.register("login", handlerLogin)
+
+	input := os.Args
+	if len(input) < 2 {
+		log.Fatal("Usage: cli <command> [args...]")
+	}
+
+	cmd := command{
+		name:      input[1],
+		arguments: input[2:],
+	}
+	err := cmds.run(&s, cmd)
+	if err != nil {
+		log.Fatal(err)
+	}
 }
