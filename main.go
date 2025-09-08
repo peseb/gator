@@ -1,24 +1,35 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"os"
 
+	_ "github.com/lib/pq"
 	"github.com/peseb/gator/internal/config"
+	"github.com/peseb/gator/internal/database"
 )
 
 type state struct {
-	config config.Config
+	db  *database.Queries
+	cfg *config.Config
 }
 
 func main() {
 	cfg := config.Read()
-	s := state{config: cfg}
+	db, err := sql.Open("postgres", cfg.DbUrl)
+	if err != nil {
+		os.Exit(1)
+	}
+
+	dbQueries := database.New(db)
+	s := state{cfg: &cfg, db: dbQueries}
 
 	cmds := commands{
 		commandToFuncion: make(map[string]func(*state, command) error),
 	}
 	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
 
 	input := os.Args
 	if len(input) < 2 {
@@ -29,7 +40,7 @@ func main() {
 		name:      input[1],
 		arguments: input[2:],
 	}
-	err := cmds.run(&s, cmd)
+	err = cmds.run(&s, cmd)
 	if err != nil {
 		log.Fatal(err)
 	}
