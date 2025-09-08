@@ -52,3 +52,12 @@ func handlerRegister(s *state, cmd command) error {
 	fmt.Printf("User created successful. Name: %s\n", user.Name)
 	return nil
 }
+
+func handlerReset(s *state, cmd command) error {
+	err := s.db.DeleteUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("command not successful")
+	}
+	fmt.Printf("reset successful.\n")
+	return nil
+}
