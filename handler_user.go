@@ -61,3 +61,22 @@ func handlerReset(s *state, cmd command) error {
 	fmt.Printf("reset successful.\n")
 	return nil
 }
+
+func handlerUsers(s *state, cmd command) error {
+	users, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("command not successful")
+	}
+
+	for _, user := range users {
+		line := ""
+		if user.Name == s.cfg.CurrentUserName {
+			line = fmt.Sprintf("* %s (current)\n", user.Name)
+		} else {
+			line = fmt.Sprintf("* %s\n", user.Name)
+
+		}
+		fmt.Printf("%s", line)
+	}
+	return nil
+}
