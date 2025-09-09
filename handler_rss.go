@@ -3,11 +3,45 @@ package main
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"html"
 	"io"
 	"net/http"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/peseb/gator/internal/database"
 )
+
+func handlerAddFeed(s *state, cmd command) error {
+	if len(cmd.arguments) < 2 {
+		return errors.New("too few arguments")
+	}
+
+	name := cmd.arguments[0]
+	url := cmd.arguments[1]
+
+	current_user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return err
+	}
+
+	record, err := s.db.CreateFeed(context.Background(), database.CreateFeedParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
+		Name:      name,
+		Url:       url,
+		UserID:    current_user.ID,
+	})
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("%v\n", record)
+	return nil
+}
 
 func handlerRss(s *state, cmd command) error {
 	url := "https://www.wagslane.dev/index.xml"

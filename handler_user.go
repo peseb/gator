@@ -56,7 +56,7 @@ func handlerRegister(s *state, cmd command) error {
 func handlerReset(s *state, cmd command) error {
 	err := s.db.DeleteUsers(context.Background())
 	if err != nil {
-		return fmt.Errorf("command not successful")
+		return err
 	}
 	fmt.Printf("reset successful.\n")
 	return nil
@@ -65,7 +65,7 @@ func handlerReset(s *state, cmd command) error {
 func handlerUsers(s *state, cmd command) error {
 	users, err := s.db.GetUsers(context.Background())
 	if err != nil {
-		return fmt.Errorf("command not successful")
+		return err
 	}
 
 	for _, user := range users {
