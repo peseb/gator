@@ -14,30 +14,20 @@ import (
 	"github.com/peseb/gator/internal/database"
 )
 
-func handlerFeedFollows(s *state, cmd command) error {
-	current_user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+func handlerFeedFollows(s *state, cmd command, currentUser database.User) error {
+	feedFollows, err := s.db.GetFeedFollowsByUserID(context.Background(), currentUser.ID)
 	if err != nil {
 		return err
 	}
 
-	feedFollows, err := s.db.GetFeedFollowsByUserID(context.Background(), current_user.ID)
-	if err != nil {
-		return err
-	}
-
-	fmt.Printf("User %s is following the following feeds:\n", current_user.Name)
+	fmt.Printf("User %s is following the following feeds:\n", currentUser.Name)
 	for _, feedFollow := range feedFollows {
 		fmt.Printf("%s\n", feedFollow.FeedName)
 	}
 	return nil
 }
 
-func handlerFeedFollow(s *state, cmd command) error {
-	current_user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return err
-	}
-
+func handlerFeedFollow(s *state, cmd command, currentUser database.User) error {
 	if len(cmd.arguments) < 1 {
 		return errors.New("too few arguments")
 	}
@@ -51,7 +41,7 @@ func handlerFeedFollow(s *state, cmd command) error {
 		ID:        uuid.New(),
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
-		UserID:    current_user.ID,
+		UserID:    currentUser.ID,
 		FeedID:    feed.ID,
 	})
 	if err != nil {
@@ -83,33 +73,27 @@ func handlerFeeds(s *state, cmd command) error {
 	return nil
 }
 
-func handlerAddFeed(s *state, cmd command) error {
+func handlerAddFeed(s *state, cmd command, currentUser database.User) error {
 	if len(cmd.arguments) < 2 {
 		return errors.New("too few arguments")
 	}
 
 	name := cmd.arguments[0]
 	url := cmd.arguments[1]
-
-	current_user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return err
-	}
-
 	record, err := s.db.CreateFeed(context.Background(), database.CreateFeedParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
 		Name:      name,
 		Url:       url,
-		UserID:    current_user.ID,
+		UserID:    currentUser.ID,
 	})
 	if err != nil {
 		return err
 	}
 	handlerFeedFollow(s, command{
 		arguments: []string{record.Url},
-	})
+	}, currentUser)
 	fmt.Printf("%v\n", record)
 	return nil
 }
