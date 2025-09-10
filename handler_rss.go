@@ -41,7 +41,7 @@ func handlerFeedFollow(s *state, cmd command) error {
 	if len(cmd.arguments) < 1 {
 		return errors.New("too few arguments")
 	}
-	url := cmd.arguments[1]
+	url := cmd.arguments[0]
 	feed, err := s.db.GetFeedByUrl(context.Background(), url)
 	if err != nil {
 		return err
