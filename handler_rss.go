@@ -14,6 +14,36 @@ import (
 	"github.com/peseb/gator/internal/database"
 )
 
+func handlerFeedFollow(s *state, cmd command) error {
+	current_user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return err
+	}
+
+	if len(cmd.arguments) < 1 {
+		return errors.New("too few arguments")
+	}
+	url := cmd.arguments[1]
+	feed, err := s.db.GetFeedByUrl(context.Background(), url)
+	if err != nil {
+		return err
+	}
+
+	res, err := s.db.CreateFeedFollow(context.Background(), database.CreateFeedFollowParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
+		UserID:    current_user.ID,
+		FeedID:    feed.ID,
+	})
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Created feed follow for user: %s, record: %s\n", res.UserName, res.FeedName)
+	return nil
+}
+
 func handlerFeeds(s *state, cmd command) error {
 	feeds, err := s.db.GetFeeds(context.Background())
 	if err != nil {

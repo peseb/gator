@@ -35,6 +35,7 @@ func main() {
 	cmds.register("agg", handlerRss)
 	cmds.register("addfeed", handlerAddFeed)
 	cmds.register("feeds", handlerFeeds)
+	cmds.register("follow", handlerFeedFollow)
 
 	input := os.Args
 	if len(input) < 2 {
