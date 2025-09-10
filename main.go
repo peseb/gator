@@ -36,6 +36,7 @@ func main() {
 	cmds.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	cmds.register("feeds", handlerFeeds)
 	cmds.register("follow", middlewareLoggedIn(handlerFeedFollow))
+	cmds.register("unfollow", middlewareLoggedIn(handlerFeedUnFollow))
 	cmds.register("following", middlewareLoggedIn(handlerFeedFollows))
 
 	input := os.Args

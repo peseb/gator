@@ -27,6 +27,28 @@ func handlerFeedFollows(s *state, cmd command, currentUser database.User) error 
 	return nil
 }
 
+func handlerFeedUnFollow(s *state, cmd command, currentUser database.User) error {
+	if len(cmd.arguments) < 1 {
+		return errors.New("too few arguments")
+	}
+	url := cmd.arguments[0]
+	feed, err := s.db.GetFeedByUrl(context.Background(), url)
+	if err != nil {
+		return err
+	}
+
+	err = s.db.DeleteFeedFollow(context.Background(), database.DeleteFeedFollowParams{
+		UserID: currentUser.ID,
+		FeedID: feed.ID,
+	})
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Successfullt unfollowed feed %s", feed.Name)
+	return nil
+}
+
 func handlerFeedFollow(s *state, cmd command, currentUser database.User) error {
 	if len(cmd.arguments) < 1 {
 		return errors.New("too few arguments")
