@@ -14,6 +14,24 @@ import (
 	"github.com/peseb/gator/internal/database"
 )
 
+func handlerFeedFollows(s *state, cmd command) error {
+	current_user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return err
+	}
+
+	feedFollows, err := s.db.GetFeedFollowsByUserID(context.Background(), current_user.ID)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("User %s is following the following feeds:\n", current_user.Name)
+	for _, feedFollow := range feedFollows {
+		fmt.Printf("%s\n", feedFollow.FeedName)
+	}
+	return nil
+}
+
 func handlerFeedFollow(s *state, cmd command) error {
 	current_user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
 	if err != nil {
@@ -89,7 +107,9 @@ func handlerAddFeed(s *state, cmd command) error {
 	if err != nil {
 		return err
 	}
-
+	handlerFeedFollow(s, command{
+		arguments: []string{record.Url},
+	})
 	fmt.Printf("%v\n", record)
 	return nil
 }
