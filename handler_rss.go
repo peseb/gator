@@ -136,7 +136,6 @@ func handlerRss(s *state, cmd command) error {
 	for ; ; <-ticker.C {
 		scrapeFeeds(s)
 	}
-	return nil
 }
 
 func scrapeFeeds(s *state) error {
