@@ -73,6 +73,7 @@ func (q *Queries) CreateFeedFollow(ctx context.Context, arg CreateFeedFollowPara
 }
 
 const deleteFeedFollow = `-- name: DeleteFeedFollow :exec
+
 DELETE from feed_follows 
 where user_id=$1 AND feed_id=$2
 `
@@ -88,6 +89,7 @@ func (q *Queries) DeleteFeedFollow(ctx context.Context, arg DeleteFeedFollowPara
 }
 
 const getFeedFollowsByUserID = `-- name: GetFeedFollowsByUserID :many
+
 WITH feed_follows AS (
     SELECT id, created_at, updated_at, user_id, feed_id From feed_follows
     WHERE feed_follows.user_id=$1

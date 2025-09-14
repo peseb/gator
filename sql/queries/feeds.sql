@@ -9,21 +9,26 @@ VALUES (
     $6
 )
 RETURNING *;
+--
 
 -- name: GetFeeds :many
 SELECT * from feeds;
+--
 
 -- name: GetFeedByUrl :one
 SELECT * from feeds
 WHERE url=$1;
+--
 
 -- name: MarkFeedFetched :one
 UPDATE feeds
 SET last_fetched_at=$2, updated_at=$3
 WHERE id=$1
 RETURNING *;
+--
 
 -- name: GetNextFeedToFetch :one
 SELECT * from feeds
 ORDER BY last_fetched_at NULLS FIRST
 LIMIT 1;
+--

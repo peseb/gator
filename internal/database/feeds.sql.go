@@ -58,6 +58,7 @@ func (q *Queries) CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, e
 }
 
 const getFeedByUrl = `-- name: GetFeedByUrl :one
+
 SELECT id, created_at, updated_at, name, url, user_id, last_fetched_at from feeds
 WHERE url=$1
 `
@@ -78,6 +79,7 @@ func (q *Queries) GetFeedByUrl(ctx context.Context, url string) (Feed, error) {
 }
 
 const getFeeds = `-- name: GetFeeds :many
+
 SELECT id, created_at, updated_at, name, url, user_id, last_fetched_at from feeds
 `
 
@@ -113,6 +115,7 @@ func (q *Queries) GetFeeds(ctx context.Context) ([]Feed, error) {
 }
 
 const getNextFeedToFetch = `-- name: GetNextFeedToFetch :one
+
 SELECT id, created_at, updated_at, name, url, user_id, last_fetched_at from feeds
 ORDER BY last_fetched_at NULLS FIRST
 LIMIT 1
@@ -134,6 +137,7 @@ func (q *Queries) GetNextFeedToFetch(ctx context.Context) (Feed, error) {
 }
 
 const markFeedFetched = `-- name: MarkFeedFetched :one
+
 UPDATE feeds
 SET last_fetched_at=$2, updated_at=$3
 WHERE id=$1

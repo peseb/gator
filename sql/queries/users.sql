@@ -7,17 +7,22 @@ VALUES (
     $4
 )
 RETURNING *;
+--
 
 -- name: GetUser :one
 SELECT * from users
 WHERE name=$1;
+--
 
 -- name: GetUserById :one
 SELECT * from users
 WHERE id=$1;
+--
 
 -- name: GetUsers :many
 SELECT * from users;
+--
 
 -- name: DeleteUsers :exec
 DELETE from users;
+--
