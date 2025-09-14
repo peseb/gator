@@ -9,6 +9,7 @@ import (
 	"html"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -160,7 +161,24 @@ func scrapeFeeds(s *state) error {
 	}
 
 	for _, item := range feed.Channel.Item {
-		fmt.Printf("Title: %s\n", item.Title)
+		timeStr := "Sun, 14 Sep 2025 05:42:38"
+		publishedDate, _ := time.Parse(timeStr, item.PubDate)
+		_, err := s.db.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Title:       item.Title,
+			Url:         item.Link,
+			Description: item.Description,
+			PublishedAt: publishedDate,
+			FeedID:      nextFeed.ID,
+		})
+
+		if err != nil {
+			if !strings.Contains(err.Error(), "duplicate key value violates unique constraint \"posts_url_key\"") {
+				fmt.Printf("Error when saving post to db: %v", err)
+			}
+		}
 	}
 	return nil
 }
