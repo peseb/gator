@@ -9,6 +9,7 @@ import (
 	"html"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -119,6 +120,30 @@ func handlerAddFeed(s *state, cmd command, currentUser database.User) error {
 		arguments: []string{record.Url},
 	}, currentUser)
 	fmt.Printf("%v\n", record)
+	return nil
+}
+
+func handlerBrowse(s *state, cmd command, currentUser database.User) error {
+	limit := 2
+	if len(cmd.arguments) >= 1 {
+		userLim, err := strconv.Atoi(cmd.arguments[0])
+		if err != nil {
+			return err
+		}
+		limit = userLim
+	}
+
+	res, err := s.db.GetPostsForUser(context.Background(), database.GetPostsForUserParams{
+		UserID: currentUser.ID,
+		Limit:  int32(limit),
+	})
+	if err != nil {
+		return err
+	}
+	for _, post := range res {
+		fmt.Printf("%v: \n", post.Title)
+		fmt.Printf("%v: \n", post.Description)
+	}
 	return nil
 }
 
